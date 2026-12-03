@@ -87,13 +87,13 @@ export async function renderFormView(ctx) {
   function updateHeader() {
     const name = draft[schema.titleField] || draft[schema.idField] || '';
     mount(titleEl, 
-      mode === 'edit' ? `Editar ${schema.singular}` : `Novo ${schema.singular}`,
+      mode === 'edit' ? `Editar ${schema.singular}` : `${schema.gender === 'f' ? 'Nova' : 'Novo'} ${schema.singular}`,
       name ? h('span', { class: 'muted', style: 'font-weight:400' }, `: ${name}`) : '',
       dirtyDot,
     );
     dirtyDot.classList.toggle('hidden', !dirty);
     const crumb = document.querySelector('#breadcrumb .current');
-    if (crumb) crumb.textContent = mode === 'edit' ? (draft[schema.idField] || id) : `Novo ${schema.singular}`;
+    if (crumb) crumb.textContent = mode === 'edit' ? (draft[schema.idField] || id) : `${schema.gender === 'f' ? 'Nova' : 'Novo'} ${schema.singular}`;
   }
 
   const head = h('div', { class: 'page-head' },

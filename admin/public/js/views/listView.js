@@ -147,7 +147,7 @@ export async function renderListView({ schema, container, navigate, refreshNav }
       sheetButtons,
       h('button', { class: 'btn', onclick: () => fileInput.click(), title: 'Substitui a coleção pelo conteúdo de um arquivo JSON' }, icon('upload'), 'Importar JSON'),
       h('a', { class: 'btn', href: api.exportUrl(schema.name), download: `${schema.name}.json` }, icon('download'), 'Exportar JSON'),
-      h('button', { class: 'btn btn-primary', onclick: () => navigate(`#/${schema.name}/new`) }, icon('plus'), `Novo ${schema.singular}`),
+      h('button', { class: 'btn btn-primary', onclick: () => navigate(`#/${schema.name}/new`) }, icon('plus'), `${schema.gender === 'f' ? 'Nova' : 'Novo'} ${schema.singular}`),
       fileInput,
     ),
   );
