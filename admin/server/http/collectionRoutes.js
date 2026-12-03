@@ -27,6 +27,16 @@ export function collectionRoutes(service, storageInfo) {
     res.json(await service.replaceAll(req.params.name, req.body));
   });
 
+  router.get('/collections/:name/spreadsheet', async (req, res) => {
+    const { fileName, buffer } = await service.exportSpreadsheet(req.params.name);
+    res.set('Content-Disposition', `attachment; filename="${fileName}"`);
+    res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').send(buffer);
+  });
+
+  router.post('/collections/:name/spreadsheet', express.raw({ type: () => true, limit: '5mb' }), async (req, res) => {
+    res.json(await service.importSpreadsheet(req.params.name, req.body));
+  });
+
   router.get('/collections/:name/items/:id', async (req, res) => {
     res.json(await service.get(req.params.name, req.params.id));
   });

@@ -23,6 +23,11 @@ function effectBadge(field, value) {
     const abs = Math.abs(value).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
     return { text: `${value > 0 ? '+' : '-'}R$ ${abs}`, tone: signTone(value > 0) };
   }
+  if (field.display === 'percent') {
+    if (value === 0) return { text: 'sem efeito', tone: '' };
+    const pct = Math.round(value * 1000) / 10;
+    return { text: `${pct.toLocaleString('pt-BR')}%`, tone: signTone(pct > 0) };
+  }
   if (field.display === 'delta') {
     if (value === 0) return { text: 'sem efeito', tone: '' };
     return { text: `${value > 0 ? '+' : ''}${value}`, tone: signTone(value > 0) };
@@ -136,7 +141,7 @@ export async function renderFormView(ctx) {
 
   function updateAssetPath() {
     const el = sidePanel.querySelector('#unity-asset-path');
-    if (el && schema.unity) el.textContent = `${schema.unity.assetFolder}/${draft[schema.idField] || '<id>'}.asset`;
+    if (el && schema.unity) el.textContent = schema.unity.assetFile ?? `${schema.unity.assetFolder}/${draft[schema.idField] || '<id>'}.asset`;
   }
 
   /* ---------- Renderizacao dos campos ---------- */

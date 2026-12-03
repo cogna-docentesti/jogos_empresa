@@ -8,8 +8,9 @@
  * O servidor e a interface passam a oferecer o CRUD automaticamente.
  */
 import events from './events.js';
+import policies from './policies.js';
 
-export const COLLECTIONS = [events];
+export const COLLECTIONS = [events, policies];
 
 /** Aparecem no menu como "em breve". */
 export const PLANNED = [
