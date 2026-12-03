@@ -1,6 +1,6 @@
 # Admin do Jogo de Empresas
 
-Painel web para cadastrar os dados do jogo. Hoje cadastra **eventos** (`EventData`).
+Painel web para cadastrar os dados do jogo. Hoje cadastra **eventos** (`EventData`) e as **políticas do mês** (Marketing e Fidelização: textos de implicação, custos e efeitos no motor).
 A estrutura foi feita para receber os próximos cadastros (ingredientes, equipamentos, produtos etc.) sem reescrever telas.
 
 ## Como os dados chegam no Unity
@@ -20,6 +20,26 @@ Ele fica ao lado do `EventAssetGenerator.cs` e aparece no mesmo menu.
 
 > Atenção: depois de adotar o admin, **não use** `Tools > Jogo > Eventos > Gerar ou atualizar eventos`.
 > Esse menu reescreve os 20 eventos com os valores fixos do código e desfaz o que foi cadastrado no admin.
+
+## Políticas do mês (Marketing e Fidelização)
+
+O aluno escolhe só Marketing e Fidelização na tela "Políticas do mês". O pessoal de ADM define, para cada opção,
+o nome, um resumo, até 3 implicações (texto que o aluno lê), o custo fixo, o custo por pedido e os efeitos no motor.
+
+```
+Portal (formulário)  ─┐
+                      ├─>  admin-data/policies.json  ->  Unity: Tools > Jogo > Políticas > Importar do Admin  ->  SimulationConfig.asset
+Planilha (.xlsx)  ────┘     (botão "Importar planilha")
+```
+
+- **Planilha**: no portal, "Políticas do mês" > **Baixar planilha** gera `politicas-implicacoes.xlsx` com os dados atuais
+  (células amarelas para preencher, aba "Como preencher"). Depois de preenchida: **Importar planilha**. Se houver qualquer erro,
+  nada é gravado e o portal lista a linha e o motivo. A mesma planilha fica em `admin-data/politicas-implicacoes.xlsx`
+  (`npm run planilha` gera de novo a partir do `policies.json`).
+- A planilha é lida pelos títulos das colunas (a ordem pode mudar). Percentual digitado sem `%` (ex.: `15`) é lido como 15%, com aviso.
+- As opções `marketing.none` e `loyalty.none` são obrigatórias: são a escolha inicial de toda sessão.
+- No Unity, o importador mostra o que vai mudar antes de gravar. O caminho inverso existe em `Tools > Jogo > Políticas > Exportar para o Admin`.
+- As outras 6 políticas do motor (fornecedor, pagamento, manutenção, estoque, salários, treinamento) não aparecem para o aluno e ficam nos valores padrão.
 
 ## Rodar no seu computador
 
@@ -78,6 +98,8 @@ admin/
 | DELETE | `/api/collections/events/items/:id` | exclui |
 | GET | `/api/collections/events/export` | baixa o JSON |
 | POST | `/api/collections/events/import` | substitui tudo pelo JSON enviado |
+| GET | `/api/collections/policies/spreadsheet` | baixa a planilha .xlsx (só coleções com `spreadsheet`) |
+| POST | `/api/collections/policies/spreadsheet` | importa a planilha .xlsx (corpo binário) |
 | GET | `/healthz` | health check (sem senha) |
 
 ## Adicionar um novo cadastro (ex.: equipamentos)

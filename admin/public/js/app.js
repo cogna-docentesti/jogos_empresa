@@ -97,7 +97,7 @@ async function route() {
   };
 
   if (action === 'new') {
-    setBreadcrumb(schema, `Novo ${schema.singular}`);
+    setBreadcrumb(schema, `${schema.gender === 'f' ? 'Nova' : 'Novo'} ${schema.singular}`);
     await renderFormView({ ...ctx, mode: 'new', fromId: from });
   } else if (action === 'edit' && id) {
     setBreadcrumb(schema, id);

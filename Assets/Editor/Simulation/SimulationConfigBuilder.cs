@@ -109,13 +109,25 @@ public static class SimulationConfigBuilder
 
         a.policies = gdd.Policies.Values.SelectMany(list => list).Select(o => new PolicyOptionConfig
         {
-            policyId = o.PolicyId, optionId = o.OptionId, label = o.Label, fixedMonthlyCost = (float)o.FixedMonthlyCost,
+            policyId = o.PolicyId, optionId = o.OptionId, label = o.Label,
+            summary = PreviousSummary(a, o), implications = PreviousImplications(a, o),
+            fixedMonthlyCost = (float)o.FixedMonthlyCost,
             costPerOrder = (float)o.CostPerOrder, assetValueRate = (float)o.AssetValueRate,
             levers = o.Levers.Select(l => new LeverConfig { key = l.Key, value = (float)l.Value }).ToList()
         }).ToList();
 
         a.events = gdd.Events.Select(ToConfig).ToList();
     }
+
+    // Textos das políticas vêm do admin (Tools > Jogo > Políticas): a recriação do asset não pode apagá-los.
+    private static PolicyOptionConfig Previous(SimulationConfigAsset a, PolicyOption o)
+        => a.policies?.FirstOrDefault(p => p.policyId == o.PolicyId && p.optionId == o.OptionId);
+
+    private static string PreviousSummary(SimulationConfigAsset a, PolicyOption o)
+        => Previous(a, o)?.summary ?? o.Summary ?? "";
+
+    private static List<string> PreviousImplications(SimulationConfigAsset a, PolicyOption o)
+        => new List<string>(Previous(a, o)?.implications ?? o.Implications ?? new List<string>());
 
     private static EventConfig ToConfig(EventDefinition e) => new EventConfig
     {

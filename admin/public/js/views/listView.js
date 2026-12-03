@@ -94,15 +94,60 @@ export async function renderListView({ schema, container, navigate, refreshNav }
     }
   });
 
+  /* ---------- Planilha (colecoes com schema.spreadsheet) ---------- */
+  const sheetInput = h('input', { type: 'file', accept: '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', class: 'hidden' });
+  sheetInput.addEventListener('change', async () => {
+    const file = sheetInput.files?.[0];
+    sheetInput.value = '';
+    if (!file) return;
+    const ok = await confirmDialog({
+      title: 'Importar planilha',
+      message: `Os ${items.length} itens atuais serão substituídos pelas linhas de "${file.name}". Se a planilha tiver erro, nada é alterado. Deseja continuar?`,
+      confirmLabel: 'Importar',
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      const result = await api.importSpreadsheet(schema.name, file);
+      toast(`${result.count} item(ns) importado(s) da planilha.`, 'success');
+      if (result.warnings?.length) {
+        await confirmDialog({ title: 'Importado com avisos', message: 'Confira os pontos abaixo:', details: result.warnings.slice(0, 30), confirmLabel: 'Entendi', cancelLabel: null });
+      }
+      refreshNav();
+      renderListView({ schema, container, navigate, refreshNav });
+    } catch (err) {
+      await confirmDialog({
+        title: 'Importação cancelada',
+        message: err.message,
+        details: (err.issues ?? []).filter((i) => i.level === 'error').slice(0, 30).map((i) => `${i.item ?? ''}: ${i.message}`),
+        confirmLabel: 'Entendi',
+        cancelLabel: null,
+      });
+    }
+  });
+  const sheetButtons = schema.spreadsheet ? [
+    h('a', { class: 'btn', href: api.spreadsheetUrl(schema.name), download: schema.spreadsheet.fileName, title: 'Planilha .xlsx com os dados atuais para o pessoal de ADM preencher' }, icon('download'), 'Baixar planilha'),
+    h('button', { class: 'btn', onclick: () => sheetInput.click(), title: 'Substitui os dados pelas linhas da planilha preenchida' }, icon('upload'), 'Importar planilha'),
+    sheetInput,
+  ] : [];
+
+  const catalogErrors = (data.report?.catalog ?? []).filter((i) => i.level === 'error');
+  const catalogBox = catalogErrors.length
+    ? h('div', { class: 'card', style: 'padding:12px 16px;margin-bottom:16px;border-color:#fca5a5;background:#fef2f2' },
+        h('strong', {}, 'Pendências do cadastro'),
+        h('ul', { style: 'margin:6px 0 0 18px' }, catalogErrors.map((i) => h('li', {}, i.message))))
+    : null;
+
   const head = h('div', { class: 'page-head' },
     h('div', {},
       h('h1', {}, schema.label),
       h('p', {}, schema.description),
     ),
     h('div', { class: 'actions' },
+      sheetButtons,
       h('button', { class: 'btn', onclick: () => fileInput.click(), title: 'Substitui a coleção pelo conteúdo de um arquivo JSON' }, icon('upload'), 'Importar JSON'),
       h('a', { class: 'btn', href: api.exportUrl(schema.name), download: `${schema.name}.json` }, icon('download'), 'Exportar JSON'),
-      h('button', { class: 'btn btn-primary', onclick: () => navigate(`#/${schema.name}/new`) }, icon('plus'), `Novo ${schema.singular}`),
+      h('button', { class: 'btn btn-primary', onclick: () => navigate(`#/${schema.name}/new`) }, icon('plus'), `${schema.gender === 'f' ? 'Nova' : 'Novo'} ${schema.singular}`),
       fileInput,
     ),
   );
@@ -210,5 +255,5 @@ export async function renderListView({ schema, container, navigate, refreshNav }
   );
 
   renderRows();
-  mount(container, head, summary, table);
+  mount(container, head, catalogBox, summary, table);
 }

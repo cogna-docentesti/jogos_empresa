@@ -29,4 +29,18 @@ export const api = {
   remove: (name, id) => request('DELETE', `${base(name)}/items/${encodeURIComponent(id)}`),
   importAll: (name, doc) => request('POST', `${base(name)}/import`, doc),
   exportUrl: (name) => `${base(name)}/export`,
+  spreadsheetUrl: (name) => `${base(name)}/spreadsheet`,
+  importSpreadsheet: async (name, file) => {
+    const res = await fetch(`${base(name)}/spreadsheet`, {
+      method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: await file.arrayBuffer(),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data?.message || `Erro ${res.status}`);
+      err.status = res.status;
+      err.issues = data?.issues || [];
+      throw err;
+    }
+    return data;
+  },
 };

@@ -12,7 +12,11 @@ namespace Game.Adapter.In.Controllers
         private bool fromMonthly;
         private Action returnToReport;
         public QuarterlyResultPresentation.Report Report { get; private set; }
-        private void OnEnable() { view.Actions(Back, Refresh); Refresh(); }
+        private void OnEnable()
+        {
+            view.Actions(Back, Refresh); Refresh();
+            DreExportAction.Attach(view.BackButton, 960, 268);          // rodapé: entre a nota e o Voltar
+        }
         public void OpenFromMonthly()
         {
             fromMonthly = true;

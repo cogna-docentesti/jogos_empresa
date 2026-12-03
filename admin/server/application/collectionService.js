@@ -3,6 +3,7 @@ import {
 } from '../../shared/validation.js';
 import { getCollection } from '../../shared/collections/index.js';
 import { notFound, conflict, unprocessable, StorageConflictError } from '../errors.js';
+import { buildWorkbook, parseWorkbook } from './spreadsheetService.js';
 
 const SCHEMA_VERSION = 1;
 
@@ -123,6 +124,33 @@ export class CollectionService {
       doc.items.splice(index, 1);
       return { removed: id };
     }, `admin: remove ${schema.singular} ${id}`);
+  }
+
+  /** Planilha .xlsx com os itens atuais, para o pessoal de ADM preencher. */
+  async exportSpreadsheet(name) {
+    const schema = this.schema(name);
+    if (!schema.spreadsheet) throw notFound(`A coleção "${name}" não tem planilha.`);
+    const doc = await this.load(name);
+    return { fileName: schema.spreadsheet.fileName, buffer: buildWorkbook(schema, doc.items) };
+  }
+
+  /** Le a planilha preenchida e substitui a colecao. Com qualquer erro, nada e gravado. */
+  async importSpreadsheet(name, buffer) {
+    const schema = this.schema(name);
+    if (!schema.spreadsheet) throw notFound(`A coleção "${name}" não tem planilha.`);
+    let parsed;
+    try {
+      parsed = parseWorkbook(schema, buffer);
+    } catch (err) {
+      throw unprocessable(`Não foi possível ler a planilha: ${err.message}`, []);
+    }
+    const items = parsed.items.map((raw) => normalizeItem(schema, raw));
+    const catalogErrors = validateCatalog(schema, items).filter((i) => i.level === 'error');
+    if (catalogErrors.length > 0) {
+      throw unprocessable('A planilha possui erros. Nada foi importado.', catalogErrors.map((i) => ({ ...i, item: 'planilha' })));
+    }
+    const result = await this.replaceAll(name, { items });
+    return { ...result, warnings: parsed.warnings };
   }
 
   /** Substitui a colecao inteira (importacao de arquivo JSON). */

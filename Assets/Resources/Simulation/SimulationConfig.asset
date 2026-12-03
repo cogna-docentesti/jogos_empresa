@@ -359,6 +359,10 @@ MonoBehaviour:
   - policyId: marketing
     optionId: none
     label: "Sem divulga\xE7\xE3o"
+    summary: "Nenhuma a\xE7\xE3o de divulga\xE7\xE3o no m\xEAs."
+    implications:
+    - "Economiza caixa, mas a lembran\xE7a da marca cai a cada m\xEAs sem investimento."
+    - "A demanda passa a depender s\xF3 do ponto, do pre\xE7o, da reputa\xE7\xE3o e da fideliza\xE7\xE3o."
     fixedMonthlyCost: 0
     costPerOrder: 0
     assetValueRate: 0
@@ -366,6 +370,10 @@ MonoBehaviour:
   - policyId: marketing
     optionId: low
     label: Marketing baixo
+    summary: "Divulga\xE7\xE3o local de baixo custo, como redes sociais e panfletos na regi\xE3o."
+    implications:
+    - "Mant\xE9m a marca lembrada com pouco impacto no caixa."
+    - "O ganho de demanda \xE9 pequeno e aparece aos poucos, m\xEAs a m\xEAs."
     fixedMonthlyCost: 1500
     costPerOrder: 0
     assetValueRate: 0
@@ -379,6 +387,10 @@ MonoBehaviour:
   - policyId: marketing
     optionId: medium
     label: "Marketing m\xE9dio"
+    summary: "Campanha regular em redes sociais e parcerias com o com\xE9rcio do entorno."
+    implications:
+    - "Aumento de demanda percept\xEDvel a partir do segundo m\xEAs, quando a marca j\xE1 \xE9 lembrada."
+    - "S\xF3 compensa se a equipe e os equipamentos derem conta dos novos clientes."
     fixedMonthlyCost: 4000
     costPerOrder: 0
     assetValueRate: 0
@@ -392,6 +404,10 @@ MonoBehaviour:
   - policyId: marketing
     optionId: high
     label: Marketing alto
+    summary: "Campanha intensa com an\xFAncios pagos e a\xE7\xF5es promocionais."
+    implications:
+    - "Maior potencial de demanda, com custo alto pago no dia 1 do m\xEAs."
+    - "Se a cozinha ou o sal\xE3o n\xE3o atenderem, os pedidos extras viram pedidos perdidos e a satisfa\xE7\xE3o cai."
     fixedMonthlyCost: 8000
     costPerOrder: 0
     assetValueRate: 0
@@ -405,6 +421,9 @@ MonoBehaviour:
   - policyId: loyalty
     optionId: none
     label: Sem programa
+    summary: "Sem benef\xEDcios para clientes que voltam."
+    implications:
+    - "Sem custo. A volta dos clientes depende s\xF3 da satisfa\xE7\xE3o com o atendimento."
     fixedMonthlyCost: 0
     costPerOrder: 0
     assetValueRate: 0
@@ -412,6 +431,10 @@ MonoBehaviour:
   - policyId: loyalty
     optionId: program
     label: Programa de fidelidade
+    summary: "Cart\xE3o fidelidade com benef\xEDcio para quem volta ao restaurante."
+    implications:
+    - "Custo fixo mensal mais um valor por pedido atendido."
+    - "Amplia o efeito da satisfa\xE7\xE3o: com clientes satisfeitos a demanda sobe; com satisfa\xE7\xE3o abaixo de 50, a demanda cai mais."
     fixedMonthlyCost: 900
     costPerOrder: 0.5
     assetValueRate: 0

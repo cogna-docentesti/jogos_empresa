@@ -40,6 +40,7 @@ namespace Game.Application.UseCases.Simulation
                 Cash = active.Cash,
                 Current = (active.Policies ?? new MonthPolicies()).Clone(),
                 Options = _catalog.Policies,
+                Constants = _catalog.Constants,
                 IsFinished = active.IsFinished,
                 Errors = active.SetupErrors,
                 Warnings = active.SetupWarnings,
@@ -135,6 +136,7 @@ namespace Game.Application.UseCases.Simulation
         public double Cash;
         public MonthPolicies Current;
         public IReadOnlyDictionary<string, List<PolicyOption>> Options;   // policyId -> opções, na ordem do catálogo
+        public SimulationConstants Constants;                              // a tela de políticas usa no exemplo da fidelização
         public bool IsFinished;
         public List<string> Errors = new List<string>();      // D1 a D6 impedem começar (ex.: sem equipe)
         public List<string> Warnings = new List<string>();

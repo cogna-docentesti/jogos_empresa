@@ -19,6 +19,7 @@ namespace Game.Adapter.In.Controllers
             var state = GameManager.Instance?.StateMachine?.CurrentState;
             if (state != GameState.FinalReport && state != GameState.GameOver_Bankruptcy) { requestedMonth = null; returnToReport = null; }
             view.Actions(Continue, Refresh); Refresh();
+            DreExportAction.Attach(view.QuarterlyButton, 960, 268);     // rodapé: entre a nota e o Continuar
         }
         public void OpenFromFinal(int month, Action back)
         { requestedMonth = month; returnToReport = back; UIStateListener.PresentScreen(gameObject); }

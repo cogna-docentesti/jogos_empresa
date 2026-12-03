@@ -115,6 +115,8 @@ namespace Game.Domain.Simulation
         public string PolicyId;                             // "marketing", "supplier"...
         public string OptionId;                             // "high", "economy"...
         public string Label;
+        public string Summary = "";                         // o que é a opção (texto do pessoal de ADM, via admin/planilha)
+        public List<string> Implications = new List<string>(); // consequências mostradas ao aluno na tela de políticas
         public double FixedMonthlyCost;                     // pago no dia do calendário da política
         public double CostPerOrder;                         // fidelização: R$ 0,50 por pedido
         public double AssetValueRate;                       // manutenção: 1,2% ou 2,5% do valor dos equipamentos

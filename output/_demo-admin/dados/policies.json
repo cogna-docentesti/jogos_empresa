@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "collection": "policies",
+  "updatedAt": "2026-12-03T21:20:53.510Z",
+  "items": [
+    {
+      "id": "marketing.none",
+      "label": "Sem divulgação",
+      "summary": "Nenhuma ação de divulgação no mês.",
+      "implications": [
+        {
+          "text": "Economiza caixa, mas a lembrança da marca cai a cada mês sem investimento."
+        },
+        {
+          "text": "A demanda passa a depender só do ponto, do preço, da reputação e da fidelização."
+        }
+      ],
+      "fixedMonthlyCost": 0,
+      "costPerOrder": 0,
+      "marketingMaxGain": 0,
+      "marketingReach": 0,
+      "marketingInvestment": 0,
+      "loyaltyStrength": 0
+    },
+    {
+      "id": "marketing.low",
+      "label": "Marketing baixo",
+      "summary": "Divulgação local de baixo custo, como redes sociais e panfletos na região.",
+      "implications": [
+        {
+          "text": "Mantém a marca lembrada com pouco impacto no caixa."
+        },
+        {
+          "text": "O ganho de demanda é pequeno e aparece aos poucos, mês a mês."
+        }
+      ],
+      "fixedMonthlyCost": 1500,
+      "costPerOrder": 0,
+      "marketingMaxGain": 0.05,
+      "marketingReach": 0.03,
+      "marketingInvestment": 0.35,
+      "loyaltyStrength": 0
+    },
+    {
+      "id": "marketing.medium",
+      "label": "Marketing médio",
+      "summary": "Campanha regular em redes sociais e parcerias com o comércio do entorno.",
+      "implications": [
+        {
+          "text": "Aumento de demanda perceptível a partir do segundo mês, quando a marca já é lembrada."
+        },
+        {
+          "text": "Só compensa se a equipe e os equipamentos derem conta dos novos clientes."
+        },
+        {
+          "text": "Indicado quando o restaurante já tem boa reputação e quer crescer no segundo e terceiro mês."
+        }
+      ],
+      "fixedMonthlyCost": 4000,
+      "costPerOrder": 0,
+      "marketingMaxGain": 0.15,
+      "marketingReach": 0.08,
+      "marketingInvestment": 0.35,
+      "loyaltyStrength": 0
+    },
+    {
+      "id": "marketing.high",
+      "label": "Marketing alto",
+      "summary": "Campanha intensa com anúncios pagos e ações promocionais.",
+      "implications": [
+        {
+          "text": "Maior potencial de demanda, com custo alto pago no dia 1 do mês."
+        },
+        {
+          "text": "Se a cozinha ou o salão não atenderem, os pedidos extras viram pedidos perdidos e a satisfação cai."
+        }
+      ],
+      "fixedMonthlyCost": 8000,
+      "costPerOrder": 0,
+      "marketingMaxGain": 0.3,
+      "marketingReach": 0.18,
+      "marketingInvestment": 0.35,
+      "loyaltyStrength": 0
+    },
+    {
+      "id": "loyalty.none",
+      "label": "Sem programa",
+      "summary": "Sem benefícios para clientes que voltam.",
+      "implications": [
+        {
+          "text": "Sem custo. A volta dos clientes depende só da satisfação com o atendimento."
+        }
+      ],
+      "fixedMonthlyCost": 0,
+      "costPerOrder": 0,
+      "marketingMaxGain": 0,
+      "marketingReach": 0,
+      "marketingInvestment": 0,
+      "loyaltyStrength": 0
+    },
+    {
+      "id": "loyalty.program",
+      "label": "Programa de fidelidade",
+      "summary": "Cartão fidelidade com benefício para quem volta ao restaurante.",
+      "implications": [
+        {
+          "text": "Custo fixo mensal mais um valor por pedido atendido."
+        },
+        {
+          "text": "Amplia o efeito da satisfação: com clientes satisfeitos a demanda sobe; com satisfação abaixo de 50, a demanda cai mais."
+        }
+      ],
+      "fixedMonthlyCost": 900,
+      "costPerOrder": 0.5,
+      "marketingMaxGain": 0,
+      "marketingReach": 0,
+      "marketingInvestment": 0,
+      "loyaltyStrength": 0.4
+    }
+  ]
+}

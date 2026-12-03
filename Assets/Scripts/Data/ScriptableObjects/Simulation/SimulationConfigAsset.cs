@@ -98,6 +98,10 @@ public class SimulationConfigAsset : ScriptableObject
 [Serializable] public class PolicyOptionConfig
 {
     public string policyId, optionId, label;
+    [Tooltip("O que é a opção. Vem do admin (admin-data/policies.json): Tools > Jogo > Políticas > Importar do Admin")]
+    [TextArea(2, 4)] public string summary;
+    [Tooltip("Consequências mostradas ao aluno na tela de políticas (até 3 linhas)")]
+    public List<string> implications = new List<string>();
     public float fixedMonthlyCost, costPerOrder, assetValueRate;
     public List<LeverConfig> levers = new List<LeverConfig>();
 }

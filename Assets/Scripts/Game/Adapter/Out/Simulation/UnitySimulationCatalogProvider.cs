@@ -144,7 +144,10 @@ namespace Game.Adapter.Out.Simulation
                 if (!cat.Policies.TryGetValue(o.policyId, out var list)) cat.Policies[o.policyId] = list = new List<PolicyOption>();
                 list.Add(new PolicyOption
                 {
-                    PolicyId = o.policyId, OptionId = o.optionId, Label = o.label, FixedMonthlyCost = o.fixedMonthlyCost,
+                    PolicyId = o.policyId, OptionId = o.optionId, Label = o.label,
+                    Summary = o.summary ?? "",
+                    Implications = (o.implications ?? new List<string>()).Where(t => !string.IsNullOrWhiteSpace(t)).ToList(),
+                    FixedMonthlyCost = o.fixedMonthlyCost,
                     CostPerOrder = o.costPerOrder, AssetValueRate = o.assetValueRate,
                     Levers = o.levers.Select(l => new Lever(l.key, l.value)).ToList()
                 });

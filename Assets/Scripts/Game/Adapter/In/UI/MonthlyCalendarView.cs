@@ -189,7 +189,8 @@ namespace Game.Adapter.In.UI
         public void ConfigurePolicies(Game.Application.UseCases.Simulation.PlanningData data)
         {
             if (data == null) return;
-            ChosenPolicies = data.Current.Clone();
+            // Só Marketing e Fidelização são escolhas do aluno; as demais ficam no padrão do motor.
+            ChosenPolicies = PolicyScreenModel.KeepOnlyPlayerFacing(data.Current);
             if (policiesButton == null)
                 policiesButton = ActionButton(review, "Policies", "Políticas do mês", 48, 480, 535,
                     SharedControlKind.Secondary, null, out _);
@@ -203,6 +204,9 @@ namespace Game.Adapter.In.UI
             }
         }
 
+        // Tela de políticas: à esquerda as opções (custo e efeito calculados dos números do motor);
+        // à direita "O que muda", com o resumo e as implicações que o pessoal de ADM cadastrou.
+        // "Voltar à revisão" mantém as escolhas; nada é gravado até "Confirmar e abrir mês".
         private void ShowPolicies(Game.Application.UseCases.Simulation.PlanningData data)
         {
             if (policiesPanel != null) Destroy(policiesPanel.gameObject);
@@ -210,39 +214,76 @@ namespace Game.Adapter.In.UI
             modalSurface.sizeDelta = policiesPanel.sizeDelta;
             review.gameObject.SetActive(false);
             Label(policiesPanel, "Title", "Políticas do mês", 48, 32, 1500, 64, TypographyRole.ScreenTitle, 44, GamePalette.Plum);
-            Label(policiesPanel, "Hint", "Escolha as opções antes de abrir o mês. Os custos entram nos cálculos do restaurante.",
+            Label(policiesPanel, "Hint", "Escolha as opções antes de abrir o mês. Toque em uma opção para ver o que muda. O custo entra no caixa e na DRE.",
                 48, 100, 1584, 40, TypographyRole.Body, 25, GamePalette.Ink);
-            string[] names = { "Marketing", "Fidelização", "Fornecedor", "Pagamento", "Manutenção", "Estoque", "Salários", "Treinamento" };
-            var ids = Game.Domain.Simulation.MonthPolicies.PolicyIds;
-            for (int i = 0; i < ids.Length; i++)
+
+            var details = Surface(policiesPanel, "Implications", "UI_PANEL_IVORY", 1092, 160, 540, 660);
+            Label(details, "Heading", "O que muda com suas escolhas", 28, 20, 484, 48, TypographyRole.SectionTitle, 30, GamePalette.Plum);
+            var total = Label(policiesPanel, "Total", "", 48, 842, 1140, 74, TypographyRole.Body, 26, GamePalette.Ink);
+
+            var refreshers = new List<Action>();
+            var chosenOptions = new Dictionary<string, Game.Domain.Simulation.PolicyOption>();
+            void RefreshTotal() => total.text = PolicyScreenModel.TotalText(chosenOptions.Values);
+
+            float y = 160, detailY = 84;
+            foreach (var id in PolicyScreenModel.PlayerFacing)
             {
-                string id = ids[i];
                 if (!data.Options.TryGetValue(id, out var options) || options.Count == 0) continue;
-                float y = 160 + i * 80;
-                Label(policiesPanel, "Caption_" + id, names[i], 48, y, 288, 72, TypographyRole.Label, 27, GamePalette.Ink);
-                float width = (1260 - (options.Count - 1) * 12) / options.Count;
+                string policyId = id;
+                Label(policiesPanel, "Caption_" + id, PolicyScreenModel.Title(id), 48, y, 1000, 44, TypographyRole.SectionTitle, 32, GamePalette.Plum);
+
+                var detailTitle = Label(details, "Title_" + id, "", 28, detailY, 484, 40, TypographyRole.SectionTitle, 26, GamePalette.Ink);
+                var detailText = Label(details, "Text_" + id, "", 28, detailY + 44, 484, 232, TypographyRole.Body, 22, GamePalette.Ink);
+                detailText.textWrappingMode = TextWrappingModes.Normal;
+                detailText.alignment = TextAlignmentOptions.TopLeft;
+                detailY += 288;
+
+                var cards = PolicyScreenModel.Cards(id, options, data.Constants);
+                const float gap = 16;
+                float width = (1020 - (cards.Count - 1) * gap) / cards.Count;
                 var buttons = new List<Button>();
-                foreach (var option in options)
+                void Refresh()
                 {
-                    var choice = option;
-                    string cost = option.FixedMonthlyCost > 0
-                        ? option.FixedMonthlyCost.ToString("C", Currency) + "/mês"
-                        : option.AssetValueRate > 0 ? option.AssetValueRate.ToString("P0", Currency) + " dos equipamentos"
-                        : "Sem custo fixo";
-                    var button = ActionButton(policiesPanel, id + "_" + option.OptionId,
-                        option.Label + "\n<size=22>" + cost + "</size>", 350 + buttons.Count * (width + 12), y, width,
-                        SharedControlKind.Secondary, null, out var optionLabel);
-                    optionLabel.textWrappingMode = TextWrappingModes.Normal;
-                    buttons.Add(button);
-                    button.onClick.AddListener(() =>
+                    var chosen = options.Find(o => o.OptionId == ChosenPolicies.Get(policyId));
+                    if (chosen == null)
                     {
-                        ChosenPolicies.Set(id, choice.OptionId);
-                        for (int j = 0; j < buttons.Count; j++)
-                            buttons[j].GetComponent<SharedControlAppearance>().SetSelected(options[j].OptionId == choice.OptionId);
-                    });
-                    button.GetComponent<SharedControlAppearance>().SetSelected(option.OptionId == ChosenPolicies.Get(id));
+                        // opção gravada não existe mais no catálogo (o ADM removeu): volta para a primeira
+                        chosen = options[0];
+                        ChosenPolicies.Set(policyId, chosen.OptionId);
+                    }
+                    chosenOptions[policyId] = chosen;
+                    for (int j = 0; j < buttons.Count; j++)
+                        buttons[j].GetComponent<SharedControlAppearance>().SetSelected(options[j].OptionId == chosen.OptionId);
+                    detailTitle.text = PolicyScreenModel.Title(policyId) + "  ·  " + chosen.Label;
+                    var lines = new List<string>();
+                    if (!string.IsNullOrWhiteSpace(chosen.Summary)) lines.Add(chosen.Summary.Trim());
+                    lines.AddRange(PolicyScreenModel.Details(chosen, data.Constants).Select(line => "•  " + line));
+                    detailText.text = string.Join("\n", lines);
+                    RefreshTotal();
                 }
+
+                for (int i = 0; i < cards.Count; i++)
+                {
+                    var card = cards[i];
+                    var root = Node(policiesPanel, id + "_" + card.OptionId, 48 + i * (width + gap), y + 52, width, 196);
+                    var button = root.gameObject.AddComponent<Button>();
+                    SharedUiStyles.Bind(button, SharedControlKind.Card);
+                    Label(root, "Label", card.Label, 18, 14, width - 36, 40, TypographyRole.SectionTitle, 26, GamePalette.Ink);
+                    var cost = Label(root, "Cost", card.Cost, 18, 58, width - 36, 58, TypographyRole.Label, 21, GamePalette.Primary);
+                    cost.textWrappingMode = TextWrappingModes.Normal;
+                    cost.alignment = TextAlignmentOptions.TopLeft;
+                    var effect = Label(root, "Effect", card.Effect, 18, 118, width - 36, 66, TypographyRole.Body, 20, GamePalette.Muted);
+                    effect.textWrappingMode = TextWrappingModes.Normal;
+                    effect.alignment = TextAlignmentOptions.TopLeft;
+                    buttons.Add(button);
+                    string optionId = card.OptionId;
+                    button.onClick.AddListener(() => { ChosenPolicies.Set(policyId, optionId); Refresh(); });
+                }
+                refreshers.Add(Refresh);
+                y += 288;
             }
+            foreach (var refresh in refreshers) refresh();
+
             var done = ActionButton(policiesPanel, "Done", "Voltar à revisão", 1220, 842, 400,
                 SharedControlKind.Primary, () =>
                 {
